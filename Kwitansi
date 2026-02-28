@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Pembuat Kwitansi BKU - SMP Negeri 47 Ojang</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+        }
+
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            height: fit-content;
+        }
+
+        .preview-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #48bb78;
+        }
+
+        .btn-danger {
+            background: #f56565;
+        }
+
+        /* Kwitansi Styles */
+        .kwitansi {
+            border: 2px solid #000;
+            padding: 40px;
+            background: white;
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .kwitansi-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 20px;
+        }
+
+        .kode-rek {
+            font-size: 11px;
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+
+        .kwitansi-title {
+            font-size: 28px;
+            font-weight: bold;
+            text-decoration: underline;
+            letter-spacing: 5px;
+            margin: 20px 0;
+        }
+
+        .kwitansi-content {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .field-row {
+            display: flex;
+            margin-bottom: 10px;
+            align-items: baseline;
+        }
+
+        .field-label {
+            min-width: 150px;
+            font-weight: normal;
+        }
+
+        .field-value {
+            flex: 1;
+            border-bottom: 1px dotted #000;
+            padding-left: 5px;
+            font-weight: bold;
+        }
+
+        .rincian-table {
+            width: 100%;
+            margin: 20px 0;
+            border-collapse: collapse;
+        }
+
+        .rincian-table th, .rincian-table td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .rincian-table th {
+            background: #f0f0f0;
+        }
+
+        .rincian-table td:first-child,
+        .rincian-table td:nth-child(2) {
+            width: 50px;
+        }
+
+        .rincian-table td:nth-child(3) {
+            text-align: left;
+        }
+
+        .rincian-table td:nth-child(4),
+        .rincian-table td:nth-child(5) {
+            width: 30px;
+        }
+
+        .rincian-table td:nth-child(6),
+        .rincian-table td:nth-child(7) {
+            width: 100px;
+            text-align: right;
+        }
+
+        .total-row {
+            font-weight: bold;
+            background: #f9f9f9;
+        }
+
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .signature-box {
+            width: 45%;
+        }
+
+        .signature-line {
+            margin-top: 60px;
+            border-top: 1px solid #000;
+            width: 100%;
+            display: inline-block;
+            padding-top: 5px;
+            font-weight: bold;
+        }
+
+        .terbilang {
+            font-style: italic;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .data-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .data-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .data-item:hover {
+            background: #f0f0f0;
+        }
+
+        .data-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-box {
+            margin-bottom: 10px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .input-section, .btn {
+                display: none;
+            }
+            .preview-section {
+                box-shadow: none;
+                padding: 0;
+            }
+            .kwitansi {
+                border: 2px solid #000;
+            }
+        }
+
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-box {
+            background: #e6fffa;
+            border-left: 4px solid #38b2ac;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+            font-size: 13px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #667eea;
+            color: white;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Input Section -->
+        <div class="input-section">
+            <h1>📝 Input Data Kwitansi</h1>
+            
+            <div class="info-box">
+                <strong>Data BKU Tersedia:</strong> SMP Negeri 47 Ojang (NPSN: 70041583)<br>
+                Tahun Anggaran: 2025 | Sumber Dana: BOSP Reguler
+            </div>
+
+            <div class="form-group">
+                <label>Cari Data BKU (Nama Penerima):</label>
+                <input type="text" id="searchBKU" class="search-box" placeholder="Ketik nama penerima..." onkeyup="searchData()">
+                <div id="dataList" class="data-list"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Nomor Kwitansi:</label>
+                <input type="text" id="nomorKwitansi" value="BPU01/BOS/I/2025">
+            </div>
+
+            <div class="form-group">
+                <label>Kode Rekening:</label>
+                <input type="text" id="kodeRekening" value="1.01.0.00.0.00.01.0000/1.01.02.2.01.29/5.1.02.02.01.0013">
+            </div>
+
+            <div class="form-group">
+                <label>Telah Terima Dari:</label>
+                <input type="text" id="terimaDari" value="Kepala SMP Negeri 47 Ojang">
+            </div>
+
+            <div class="form-group">
+                <label>Jumlah Uang (Rp):</label>
+                <input type="number" id="jumlahUang" placeholder="0" oninput="updateTerbilang()">
+            </div>
+
+            <div class="form-group">
+                <label>Terbilang:</label>
+                <input type="text" id="terbilangText" readonly style="background: #f5f5f5;">
+            </div>
+
+            <div class="form-group">
+                <label>Untuk Pembayaran:</label>
+                <textarea id="untukPembayaran" placeholder="Contoh: Honor bulan Januari 2025"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Kegiatan:</label>
+                <input type="text" id="kegiatan" value="Pembayaran honor Guru/Pendidik">
+            </div>
+
+            <div class="form-group">
+                <label>Tanggal:</label>
+                <input type="date" id="tanggal">
+            </div>
+
+            <div class="form-group">
+                <label>Nama Penerima:</label>
+                <input type="text" id="namaPenerima">
+            </div>
+
+            <div class="form-group">
+                <label>Jumlah Item Detail:</label>
+                <select id="jumlahItem" onchange="generateDetailRows()">
+                    <option value="1">1 Item</option>
+                    <option value="2">2 Item</option>
+                    <option value="3" selected>3 Item</option>
+                    <option value="4">4 Item</option>
+                    <option value="5">5 Item</option>
+                </select>
+            </div>
+
+            <div id="detailContainer"></div>
+
+            <div style="margin-top: 20px;">
+                <button class="btn" onclick="updatePreview()">🔄 Update Preview</button>
+                <button class="btn btn-secondary" onclick="window.print()">🖨️ Cetak Kwitansi</button>
+                <button class="btn btn-danger" onclick="resetForm()">🗑️ Reset</button>
+            </div>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="preview-section">
+            <h1>👁️ Preview Kwitansi</h1>
+            <div id="kwitansiPreview" class="kwitansi">
+                <div class="kwitansi-header">
+                    <div class="kode-rek">Kode Rekening : <span id="previewKodeRek">1.01.0.00.0.00.01.0000/1.01.02.2.01.29/5.1.02.02.01.0013</span></div>
+                    <div class="kwitansi-title">KWITANSI</div>
+                </div>
+
+                <div class="kwitansi-content">
+                    <div class="field-row">
+                        <span class="field-label">Kwitansi Nomor</span>
+                        <span>:</span>
+                        <span class="field-value" id="previewNomor">BPU01/BOS/I/2025</span>
+                    </div>
+
+                    <div class="field-row">
+                        <span class="field-label">Telah terima dari</span>
+                        <span>:</span>
+                        <span class="field-value" id="previewTerimaDari">Kepala SMP Negeri 47 Ojang</span>
+                    </div>
+
+                    <div class="field-row">
+                        <span class="field-label">Jumlah</span>
+                        <span>:</span>
+                        <span class="field-value" id="previewJumlah">Enam Ratus Ribu Rupiah</span>
+                    </div>
+
+                    <div class="field-row">
+                        <span class="field-label">Untuk Pembayaran</span>
+                        <span>:</span>
+                        <span class="field-value" id="previewUntuk">------------ ISI DULU YA -----------</span>
+                    </div>
+
+                    <div style="margin-top: 15px;">
+                        <strong>Kegiatan:</strong> <span id="previewKegiatan">Pembayaran honor Guru/Pendidik</span>
+                    </div>
+
+                    <div style="margin: 10px 0; font-weight: bold;">Dengan rincian :</div>
+
+                    <table class="rincian-table" id="previewTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Qty</th>
+                                <th>Uraian</th>
+                                <th></th>
+                                <th>@</th>
+                                <th>Harga</th>
+                                <th>Jumlah</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previewDetailRows">
+                            <!-- Dynamic content -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="6" style="text-align: right;">Jumlah</td>
+                                <td id="previewTotal">Rp600.000</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div class="terbilang">
+                        Terbilang : <span id="previewTerbilangLengkap">Rp600.000</span>
+                    </div>
+
+                    <div class="signature-section">
+                        <div class="signature-box">
+                            <div style="margin-bottom: 80px;">
+                                <div style="font-weight: bold; margin-bottom: 5px;">Setuju dibayar</div>
+                                <div>Kepala SMP Negeri 47 Ojang</div>
+                            </div>
+                            <div class="signature-line">
+                                Yohanes Arianto Andale, S.Pd<br>
+                                NIP. 19880525 201903 1 003
+                            </div>
+                        </div>
+
+                        <div class="signature-box">
+                            <div style="margin-bottom: 10px;">
+                                <div>Sikka, <span id="previewTanggal">19 Maret 2024</span></div>
+                                <div style="font-weight: bold; margin-top: 5px;">Yang Menerima</div>
+                            </div>
+                            <div style="margin-bottom: 60px; font-weight: bold;" id="previewNamaPenerima">
+                                ......................................
+                            </div>
+                            <div style="margin-top: 10px; font-weight: bold;">
+                                Lunas Dibayar Tgl,<br>
+                                <span id="previewTanggalBayar">19 Maret 2024</span><br>
+                                Bendahara BOS
+                            </div>
+                            <div class="signature-line" style="margin-top: 20px;">
+                                Yohanes Arianto Andale, S.Pd<br>
+                                NIP. 19880525 201903 1 003
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data BKU dari PDF yang diupload
+        const bkuData = [
+            { nama: "MARIA KRISTINA LIRON", jumlah: 150000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU01" },
+            { nama: "Maria Lensi", jumlah: 150000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU02" },
+            { nama: "Thomas Maurisius Seda", jumlah: 250000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU03" },
+            { nama: "FRANSISKUS SAVERIUX TENENG SOGE", jumlah: 250000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU04" },
+            { nama: "ERNILINDA BOJAN", jumlah: 250000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU05" },
+            { nama: "MARIA MARGARETHA TEWO", jumlah: 150000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU06" },
+            { nama: "FRIDOLIN FICTORIANI SUMALY", jumlah: 250000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU07" },
+            { nama: "MARIA MILLENIA VINA LEWUK", jumlah: 250000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU08" },
+            { nama: "MARIA RENSIANA YUNISARI", jumlah: 150000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU09" },
+            { nama: "AVILA SUWANTI LEGUR", jumlah: 250000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU10" },
+            { nama: "MARIA CHAMELYA", jumlah: 250000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU11" },
+            { nama: "RISNA GRESIANI OTANG", jumlah: 250000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU12" },
+            { nama: "YOHANA NOGO LIWU", jumlah: 150000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU13" },
+            { nama: "Sri Yuliana", jumlah: 200000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU14" },
+            { nama: "VERONIKA TALUN", jumlah: 200000, tanggal: "2025-05-20", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU15" },
+            // Tambahan data dari halaman lain BKU
+            { nama: "MARIA MILLENIA PINA LEWUK", jumlah: 60500, tanggal: "2025-09-27", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU44" },
+            { nama: "FRIDOLIN VICTORIANY SUMALY", jumlah: 60500, tanggal: "2025-09-27", kode: "07.12.01. / 5.1.02.02.01.00", noBukti: "BPU49" }
+        ];
+
+        function searchData() {
+            const searchTerm = document.getElementById('searchBKU').value.toLowerCase();
+            const dataList = document.getElementById('dataList');
+            
+            if (searchTerm.length < 2) {
+                dataList.innerHTML = '';
+                return;
+            }
+
+            const filtered = bkuData.filter(item => 
+                item.nama.toLowerCase().includes(searchTerm)
+            );
+
+            dataList.innerHTML = filtered.map(item => `
+                <div class="data-item" onclick="selectData('${item.nama}', ${item.jumlah}, '${item.tanggal}', '${item.noBukti}')">
+                    <strong>${item.nama}</strong><br>
+                    <small>Rp${item.jumlah.toLocaleString('id-ID')} | ${item.tanggal} | ${item.noBukti}</small>
+                </div>
+            `).join('');
+        }
+
+        function selectData(nama, jumlah, tanggal, noBukti) {
+            document.getElementById('namaPenerima').value = nama;
+            document.getElementById('jumlahUang').value = jumlah;
+            document.getElementById('tanggal').value = tanggal;
+            document.getElementById('nomorKwitansi').value = noBukti + '/BOS/I/2025';
+            
+            updateTerbilang();
+            generateDetailRows();
+            updatePreview();
+            
+            document.getElementById('dataList').innerHTML = '';
+            document.getElementById('searchBKU').value = '';
+        }
+
+        function terbilang(n) {
+            const angka = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
+            
+            if (n < 12) return angka[n];
+            if (n < 20) return terbilang(n - 10) + " Belas";
+            if (n < 100) return terbilang(Math.floor(n / 10)) + " Puluh " + terbilang(n % 10);
+            if (n < 200) return "Seratus " + terbilang(n - 100);
+            if (n < 1000) return terbilang(Math.floor(n / 100)) + " Ratus " + terbilang(n % 100);
+            if (n < 2000) return "Seribu " + terbilang(n - 1000);
+            if (n < 1000000) return terbilang(Math.floor(n / 1000)) + " Ribu " + terbilang(n % 1000);
+            if (n < 1000000000) return terbilang(Math.floor(n / 1000000)) + " Juta " + terbilang(n % 1000000);
+            return "Miliar";
+        }
+
+        function updateTerbilang() {
+            const jumlah = parseInt(document.getElementById('jumlahUang').value) || 0;
+            const terbilangText = terbilang(jumlah) + " Rupiah";
+            document.getElementById('terbilangText').value = terbilangText;
+        }
+
+        function generateDetailRows() {
+            const container = document.getElementById('detailContainer');
+            const jumlahItem = parseInt(document.getElementById('jumlahItem').value);
+            const jumlahTotal = parseInt(document.getElementById('jumlahUang').value) || 0;
+            const hargaPerItem = Math.floor(jumlahTotal / jumlahItem);
+            
+            let html = '';
+            for (let i = 1; i <= jumlahItem; i++) {
+                html += `
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; padding: 10px; background: #f9f9f9; border-radius: 5px;">
+                        <div>
+                            <label style="font-size: 12px;">Item ${i} - Qty</label>
+                            <input type="number" class="item-qty" value="1" min="1" onchange="updatePreview()">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Nama</label>
+                            <input type="text" class="item-nama" value="${document.getElementById('namaPenerima').value || 'Nama Penerima'}">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Harga @</label>
+                            <input type="number" class="item-harga" value="${hargaPerItem}" onchange="updatePreview()">
+                        </div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '....................';
+            const date = new Date(dateString);
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            return date.toLocaleDateString('id-ID', options);
+        }
+
+        function updatePreview() {
+            // Update header
+            document.getElementById('previewKodeRek').textContent = document.getElementById('kodeRekening').value;
+            document.getElementById('previewNomor').textContent = document.getElementById('nomorKwitansi').value;
+            document.getElementById('previewTerimaDari').textContent = document.getElementById('terimaDari').value;
+            
+            // Update jumlah dan terbilang
+            const jumlah = parseInt(document.getElementById('jumlahUang').value) || 0;
+            const terbilangStr = terbilang(jumlah) + " Rupiah";
+            document.getElementById('previewJumlah').textContent = terbilangStr;
+            document.getElementById('previewTerbilangLengkap').textContent = 'Rp' + jumlah.toLocaleString('id-ID');
+            
+            // Update field lainnya
+            const untukPembayaran = document.getElementById('untukPembayaran').value || '------------ ISI DULU YA -----------';
+            document.getElementById('previewUntuk').textContent = untukPembayaran;
+            document.getElementById('previewKegiatan').textContent = document.getElementById('kegiatan').value;
+            
+            // Update tanggal
+            const tanggal = document.getElementById('tanggal').value;
+            const tanggalFormatted = formatDate(tanggal);
+            document.getElementById('previewTanggal').textContent = tanggalFormatted;
+            document.getElementById('previewTanggalBayar').textContent = tanggalFormatted;
+            
+            // Update nama penerima
+            const namaPenerima = document.getElementById('namaPenerima').value;
+            document.getElementById('previewNamaPenerima').textContent = namaPenerima || '.....................................';
+            
+            // Update detail rows
+            const qtys = document.querySelectorAll('.item-qty');
+            const namas = document.querySelectorAll('.item-nama');
+            const hargas = document.querySelectorAll('.item-harga');
+            
+            let detailHTML = '';
+            let total = 0;
+            
+            for (let i = 0; i < qtys.length; i++) {
+                const qty = parseInt(qtys[i].value) || 1;
+                const nama = namas[i].value || 'OB';
+                const harga = parseInt(hargas[i].value) || 0;
+                const subtotal = qty * harga;
+                total += subtotal;
+                
+                detailHTML += `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td>${qty}</td>
+                        <td style="text-align: left;">${nama}</td>
+                        <td>X</td>
+                        <td>@</td>
+                        <td style="text-align: right;">Rp${harga.toLocaleString('id-ID')}</td>
+                        <td style="text-align: right;">Rp${subtotal.toLocaleString('id-ID')}</td>
+                    </tr>
+                `;
+            }
+            
+            document.getElementById('previewDetailRows').innerHTML = detailHTML;
+            document.getElementById('previewTotal').textContent = 'Rp' + total.toLocaleString('id-ID');
+        }
+
+        function resetForm() {
+            document.getElementById('nomorKwitansi').value = 'BPU01/BOS/I/2025';
+            document.getElementById('kodeRekening').value = '1.01.0.00.0.00.01.0000/1.01.02.2.01.29/5.1.02.02.01.0013';
+            document.getElementById('terimaDari').value = 'Kepala SMP Negeri 47 Ojang';
+            document.getElementById('jumlahUang').value = '';
+            document.getElementById('terbilangText').value = '';
+            document.getElementById('untukPembayaran').value = '';
+            document.getElementById('kegiatan').value = 'Pembayaran honor Guru/Pendidik';
+            document.getElementById('tanggal').value = '';
+            document.getElementById('namaPenerima').value = '';
+            generateDetailRows();
+            updatePreview();
+        }
+
+        // Initialize
+        document.getElementById('tanggal').valueAsDate = new Date();
+        generateDetailRows();
+        updatePreview();
+    </script>
+</body>
+</html>
